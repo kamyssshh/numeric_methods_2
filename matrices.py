@@ -1,31 +1,36 @@
 import numpy as np
 
+N = 3
 
-# метод гаусса с выбором главного элемента по столбцу
-def gauss_solve(A, b):
-    n = len(b)
-    M = A.astype(float).copy()
-    rhs = b.astype(float).copy()
 
-    # прямой ход
-    for k in range(n):
-        # ищу максимум по модулю в текущем столбце ниже диагонали и меняю строки местами
-        p = k + np.argmax(np.abs(M[k:, k]))
-        if p != k:
-            M[[k, p]] = M[[p, k]]
-            rhs[[k, p]] = rhs[[p, k]]
+# проверочная хорошо обусловленная матрица для N=3, точный ответ (1, 1, 1)
+def make_good():
+    A = np.array([
+        [N + 2, 1, 1],
+        [1, N + 4, 1],
+        [1, 1, N + 6]
+    ], dtype=float)
+    b = np.array([N + 4, N + 6, N + 8], dtype=float)
+    x_true = np.ones(3, dtype=float)
+    return A, b, x_true
 
-        piv = M[k, k]
-        M[k, k:] /= piv
-        rhs[k] /= piv
 
-        for i in range(k + 1, n):
-            factor = M[i, k]
-            M[i, k:] -= factor * M[k, k:]
-            rhs[i] -= factor * rhs[k]
+# плохо обусловленная матрица A0 + eps*N*A1 размерности n
+def make_bad(n, eps):
+    A = np.zeros((n, n), dtype=float)
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                A[i, j] = 1.0 + eps * N
+            elif i < j:
+                A[i, j] = -(1.0 + eps * N)
+            else:
+                A[i, j] = eps * N
 
-    # обратный ход снизу вверх
-    x = np.zeros(n, dtype=float)
-    for i in range(n - 1, -1, -1):
-        x[i] = rhs[i] - np.dot(M[i, i + 1:], x[i + 1:])
-    return x
+    b = np.full(n, -1.0, dtype=float)
+    b[-1] = 1.0
+
+    # последний столбец матрицы равен (1 + eps*N) * b, поэтому точный ответ такой
+    x_true = np.zeros(n, dtype=float)
+    x_true[-1] = 1.0 / (1.0 + eps * N)
+    return A, b, x_true

@@ -25,7 +25,7 @@ def seidel_solve(A, b, tols=None, max_iter=2000, symmetrize=False):
     for k in range(1, max_iter + 1):
         x_old = x.copy()
         for i in range(n):
-            # считаю сумму по всей строке кроме диагонали, внутри x уже лежат новые компоненты для j < i
+            #сумма по всей строке кроме диагонали, внутри x уже лежат новые компоненты для j < i
             s = np.dot(M[i], x) - diag[i] * x[i]
             x[i] = (rhs[i] - s) / diag[i]
 
@@ -36,8 +36,6 @@ def seidel_solve(A, b, tols=None, max_iter=2000, symmetrize=False):
 
         diff = float(np.max(np.abs(x - x_old)))
         res = float(np.max(np.abs(A @ x - b)))
-
-        # двойной критерий: и шаг между итерациями, и невязка должны быть <= допуска
         for t in tols:
             if reached[t] is None and diff <= t and res <= t:
                 reached[t] = k
@@ -46,7 +44,6 @@ def seidel_solve(A, b, tols=None, max_iter=2000, symmetrize=False):
             status = "все допуски достигнуты"
             return x, k, res, reached, status
 
-        # страховка если вдруг приближения улетели в космос
         if np.max(np.abs(x)) > 1e15:
             status = "сильный рост приближений"
             return x, k, res, reached, status

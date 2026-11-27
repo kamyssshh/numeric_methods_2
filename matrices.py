@@ -3,7 +3,7 @@ import numpy as np
 N = 3
 
 
-# проверочная хорошо обусловленная матрица для N=3, точный ответ (1, 1, 1)
+# проверочная хорошо обусловленная матрица, точный ответ (1, 1, 1)
 def make_good():
     A = np.array([
         [N + 2, 1, 1],
@@ -29,8 +29,6 @@ def make_bad(n, eps):
 
     b = np.full(n, -1.0, dtype=float)
     b[-1] = 1.0
-
-    # последний столбец матрицы равен (1 + eps*N) * b, поэтому точный ответ такой
     x_true = np.zeros(n, dtype=float)
     x_true[-1] = 1.0 / (1.0 + eps * N)
     return A, b, x_true

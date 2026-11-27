@@ -7,7 +7,7 @@ from seidel import seidel_solve
 from cond import cond_inf
 from graphs import build_graphs
 
-# 6 размерностей до n=100 x 4 значения eps = 24 системы
+
 N_LIST = [3, 5, 10, 20, 50, 100]
 EPS_LIST = [1e-3, 1e-4, 1e-5, 1e-6]
 TOL_LIST = [1e-4, 1e-6, 1e-8, 1e-10, 1e-12]
@@ -43,13 +43,13 @@ def save_csv(results, tol_list, path="results.csv"):
 
 
 def main():
-    # сначала проверяю оба метода на хорошо обусловленной СЛАУ при N=3
+    #хорошо обусловленная СЛАУ
     A_g, b_g, xt_g = make_good()
     c_g = cond_inf(A_g)
     xg = gauss_solve(A_g, b_g)
     xs, ks, res_s, _, status_g = seidel_solve(A_g, b_g, tols=[1e-8], symmetrize=False)
 
-    print("Проверочная хорошо обусловленная СЛАУ (N = 3)")
+    print("Хорошо обусловленная СЛАУ")
     print(f"nu_inf(A) = {c_g:.4f}")
     print(f"Точный ответ: {xt_g}")
     print(f"Гаусс:   x = {np.round(xg, 10)}, ошибка = {np.max(np.abs(xg - xt_g)):.2e}")
@@ -58,7 +58,6 @@ def main():
         f"итераций = {ks}, невязка = {res_s:.2e} ({status_g})"
     )
 
-    # 24 прогона по плохо обусловленной системе (размерность от 3 до 100)
     results = []
     print("\nПлохо обусловленная СЛАУ (24 системы, n до 100)")
     print(f"{'eps':^7} | {'n':^3} | {'nu_inf(A)':^11} | {'Ош. Гаусса':^11} | {'Ош. Зейделя':^11} | {'Итераций':^8} | {'Статус'}")
